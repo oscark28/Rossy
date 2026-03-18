@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinanzApp · Panel de Rossy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f14;
+  --bg2: #13161e;
+  --bg3: #1a1e28;
+  --bg4: #222736;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #eef0f6;
+  --text2: #8b90a0;
+  --text3: #555a6b;
+  --green: #22c55e;
+  --green-dim: rgba(34,197,94,0.12);
+  --green-glow: rgba(34,197,94,0.25);
+  --teal: #14b8a6;
+  --teal-dim: rgba(20,184,166,0.12);
+  --amber: #f59e0b;
+  --amber-dim: rgba(245,158,11,0.12);
+  --red: #ef4444;
+  --red-dim: rgba(239,68,68,0.12);
+  --blue: #3b82f6;
+  --blue-dim: rgba(59,130,246,0.12);
+  --purple: #a78bfa;
+  --purple-dim: rgba(167,139,250,0.12);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+}
+
+/* ── LAYOUT ── */
+.app { display: flex; height: 100vh; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 240px; min-width: 240px;
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  padding: 0;
+  transition: width 0.3s;
+  z-index: 100;
+}
+
+.sidebar-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-icon {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--green), var(--teal));
+  border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; color: #fff;
+  flex-shrink: 0;
+}
+.brand-name { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+.brand-sub { font-size: 10px; color: var(--text3); margin-top: 1px; font-family: 'DM Mono', monospace; }
+
+.nav { flex: 1; padding: 12px 10px; overflow-y: auto; }
+.nav-label {
+  font-size: 9px; font-weight: 600; letter-spacing: 0.1em;
+  color: var(--text3); padding: 8px 10px 4px; text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: var(--radius-sm);
+  cursor: pointer; color: var(--text2);
+  font-size: 13px; font-weight: 400;
+  transition: all 0.15s; position: relative;
+  margin-bottom: 2px; user-select: none;
+}
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--green-dim); color: var(--green); font-weight: 500; }
+.nav-item.active::before {
+  content: '';
+  position: absolute; left: 0; top: 20%; bottom: 20%;
+  width: 3px; background: var(--green);
+  border-radius: 2px;
+}
+.nav-icon { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.7; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-badge {
+  margin-left: auto; font-size: 10px; font-weight: 600;
+  background: var(--red); color: #fff;
+  padding: 1px 6px; border-radius: 10px; min-width: 18px; text-align: center;
+}
+
+.sidebar-footer {
+  padding: 14px 14px 16px;
+  border-top: 1px solid var(--border);
+}
+.user-card {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px; border-radius: var(--radius-sm);
+  background: var(--bg3); cursor: pointer;
+}
+.user-card:hover { background: var(--bg4); }
+.user-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--green), var(--teal));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; color: #fff; flex-shrink: 0;
+}
+.user-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.user-role { font-size: 11px; color: var(--text3); }
+.user-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--green); margin-left: auto;
+  box-shadow: 0 0 6px var(--green);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+/* ── MAIN ── */
+.main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+
+/* ── TOPBAR ── */
+.topbar {
+  background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  height: 60px;
+  display: flex; align-items: center; gap: 16px;
+  flex-shrink: 0;
+}
+.topbar-title { font-size: 15px; font-weight: 600; color: var(--text); flex: 1; }
+.topbar-sub { font-size: 11px; color: var(--text3); }
+
+.topbar-controls { display: flex; align-items: center; gap: 10px; }
+.view-toggle {
+  display: flex; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden;
+}
+.vt-btn {
+  padding: 6px 12px; font-size: 12px; font-weight: 500;
+  cursor: pointer; color: var(--text2); border: none;
+  background: transparent; transition: all 0.15s; font-family: 'DM Sans', sans-serif;
+}
+.vt-btn.active { background: var(--green-dim); color: var(--green); }
+
+.icon-btn {
+  width: 34px; height: 34px; border-radius: var(--radius-sm);
+  background: var(--bg3); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.15s; position: relative;
+}
+.icon-btn:hover { background: var(--bg4); border-color: var(--border2); }
+.icon-btn svg { width: 16px; height: 16px; }
+.notif-dot {
+  position: absolute; top: 6px; right: 6px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--red); border: 2px solid var(--bg2);
+}
+
+/* ── CONTENT AREA ── */
+.content { flex: 1; overflow-y: auto; padding: 24px; }
+.content::-webkit-scrollbar { width: 4px; }
+.content::-webkit-scrollbar-track { background: transparent; }
+.content::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+
+/* ── PAGES ── */
+.page { display: none; animation: fadein 0.25s ease; }
+.page.active { display: block; }
+@keyframes fadein { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: translateY(0); } }
+
+/* ── CARDS ── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+}
+.card-sm { padding: 14px 16px; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.card-title-icon { width: 20px; height: 20px; }
+
+/* ── METRIC CARDS ── */
+.metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.metric {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  transition: border-color 0.2s;
+}
+.metric:hover { border-color: var(--border2); }
+.metric-label { font-size: 11px; color: var(--text3); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+.metric-val {
+  font-size: 26px; font-weight: 600; color: var(--text);
+  font-family: 'DM Mono', monospace; line-height: 1;
+  margin-bottom: 6px;
+}
+.metric-delta { font-size: 11px; display: flex; align-items: center; gap: 4px; }
+.delta-up { color: var(--green); }
+.delta-down { color: var(--red); }
+.delta-neutral { color: var(--text3); }
+.metric-accent { border-top: 2px solid; }
+.metric-accent.green { border-color: var(--green); }
+.metric-accent.teal { border-color: var(--teal); }
+.metric-accent.amber { border-color: var(--amber); }
+.metric-accent.red { border-color: var(--red); }
+
+/* ── GRID LAYOUTS ── */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+.grid-2-1 { display: grid; grid-template-columns: 1fr 360px; gap: 16px; }
+.grid-1-2 { display: grid; grid-template-columns: 360px 1fr; gap: 16px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-20 { margin-bottom: 20px; }
+
+/* ── BADGES ── */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 600; padding: 3px 8px;
+  border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.badge-green { background: var(--green-dim); color: var(--green); }
+.badge-amber { background: var(--amber-dim); color: var(--amber); }
+.badge-red { background: var(--red-dim); color: var(--red); }
+.badge-blue { background: var(--blue-dim); color: var(--blue); }
+.badge-teal { background: var(--teal-dim); color: var(--teal); }
+.badge-purple { background: var(--purple-dim); color: var(--purple); }
+.badge-gray { background: rgba(255,255,255,0.06); color: var(--text2); }
+
+/* ── PROGRESS BAR ── */
+.prog-wrap { background: var(--bg4); border-radius: 4px; height: 4px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+/* ── STUDENT ROWS ── */
+.student-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.12s;
+  border-radius: var(--radius-sm);
+}
+.student-row:last-child { border-bottom: none; }
+.student-row:hover { background: var(--bg3); padding: 10px 8px; margin: 0 -8px; }
+
+.s-avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 600; flex-shrink: 0;
+}
+.s-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.s-detail { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.s-info { flex: 1; }
+
+/* ── SENTIMENT CHIPS ── */
+.sentiment {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 500;
+  padding: 3px 10px; border-radius: 20px;
+}
+.sent-calm { background: var(--teal-dim); color: var(--teal); }
+.sent-stressed { background: var(--amber-dim); color: var(--amber); }
+.sent-frustrated { background: var(--red-dim); color: var(--red); }
+.sent-motivated { background: var(--green-dim); color: var(--green); }
+
+/* ── FRENTE BADGES ── */
+.frente-tag {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.08em;
+  padding: 2px 8px; border-radius: 4px; text-transform: uppercase;
+}
+.f1 { background: rgba(59,130,246,0.15); color: var(--blue); }
+.f2 { background: rgba(167,139,250,0.15); color: var(--purple); }
+.f3 { background: rgba(20,184,166,0.15); color: var(--teal); }
+
+/* ── CHAT PANEL ── */
+.chat-container { display: flex; flex-direction: column; height: 380px; }
+.chat-msgs { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 4px 0; }
+.chat-msgs::-webkit-scrollbar { width: 3px; }
+.chat-msgs::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 2px; }
+
+.msg-bubble {
+  max-width: 85%; padding: 9px 13px;
+  border-radius: 12px; font-size: 13px; line-height: 1.5;
+}
+.msg-ai { background: var(--bg3); color: var(--text); align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg-user { background: var(--green-dim); color: var(--green); align-self: flex-end; border: 1px solid rgba(34,197,94,0.2); border-bottom-right-radius: 4px; }
+.msg-sender { font-size: 10px; color: var(--text3); margin-bottom: 3px; }
+.msg-sender.right { text-align: right; }
+
+.chat-input-area {
+  display: flex; gap: 8px; align-items: center;
+  padding-top: 12px; border-top: 1px solid var(--border); margin-top: 10px;
+}
+.chat-input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Sans', sans-serif;
+  font-size: 13px; padding: 8px 12px; outline: none; transition: border-color 0.15s;
+}
+.chat-input:focus { border-color: var(--green); }
+.chat-input::placeholder { color: var(--text3); }
+
+.send-btn {
+  width: 34px; height: 34px; border-radius: var(--radius-sm);
+  background: var(--green); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.15s; flex-shrink: 0;
+}
+.send-btn:hover { background: #16a34a; transform: scale(1.05); }
+.send-btn svg { width: 15px; height: 15px; color: #fff; }
+
+/* ── ACTIVITY CHART (CSS bars) ── */
+.chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+.bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.bar {
+  width: 100%; border-radius: 4px 4px 0 0;
+  transition: height 1s ease, opacity 0.3s;
+  cursor: pointer; position: relative;
+}
+.bar:hover { opacity: 0.8; }
+.bar-label { font-size: 10px; color: var(--text3); font-family: 'DM Mono', monospace; }
+
+/* ── WSP STATUS ── */
+.wsp-live {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 500;
+  color: var(--green); background: var(--green-dim);
+  padding: 3px 10px; border-radius: 20px;
+}
+.wsp-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); animation: pulse-dot 1.5s ease-in-out infinite;
+}
+
+/* ── ALERT BOX ── */
+.alert {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 12px 14px; border-radius: var(--radius-sm);
+  margin-bottom: 10px; font-size: 12px; line-height: 1.5;
+}
+.alert-red { background: var(--red-dim); border: 1px solid rgba(239,68,68,0.2); color: var(--text); }
+.alert-amber { background: var(--amber-dim); border: 1px solid rgba(245,158,11,0.2); color: var(--text); }
+.alert-green { background: var(--green-dim); border: 1px solid rgba(34,197,94,0.2); color: var(--text); }
+.alert-icon { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.alert-action {
+  margin-left: auto; font-size: 11px; font-weight: 600;
+  padding: 3px 10px; border-radius: 6px; cursor: pointer;
+  border: none; font-family: 'DM Sans', sans-serif; flex-shrink: 0;
+  transition: all 0.15s;
+}
+.alert-action.red { background: var(--red); color: #fff; }
+.alert-action.amber { background: var(--amber); color: #000; }
+.alert-action.green { background: var(--green); color: #fff; }
+
+/* ── SCHEDULE ITEMS ── */
+.schedule-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--radius-sm);
+  background: var(--bg3); margin-bottom: 8px;
+  border: 1px solid var(--border);
+}
+.sched-time { font-size: 11px; font-family: 'DM Mono', monospace; color: var(--text3); min-width: 48px; }
+.sched-info { flex: 1; }
+.sched-title { font-size: 13px; font-weight: 500; color: var(--text); }
+.sched-desc { font-size: 11px; color: var(--text3); margin-top: 1px; }
+
+/* ── MODULE CARDS ── */
+.module-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.module-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px;
+  cursor: pointer; transition: all 0.2s;
+}
+.module-card:hover { border-color: var(--green); transform: translateY(-2px); box-shadow: var(--shadow); }
+.module-icon {
+  width: 38px; height: 38px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; margin-bottom: 10px;
+}
+.module-name { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.module-desc { font-size: 11px; color: var(--text3); line-height: 1.4; margin-bottom: 10px; }
+.module-footer { display: flex; align-items: center; justify-content: space-between; }
+
+/* ── CHURN / PREDICTION ROW ── */
+.pred-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+}
+.pred-row:last-child { border-bottom: none; }
+.pred-risk { font-size: 11px; font-weight: 700; font-family: 'DM Mono', monospace; min-width: 36px; }
+.pred-info { flex: 1; }
+.pred-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.pred-reason { font-size: 11px; color: var(--text3); }
+.pred-bar { width: 80px; }
+
+/* ── VERO AUDIT ROW ── */
+.audit-row {
+  padding: 10px 12px; background: var(--bg3);
+  border-radius: var(--radius-sm); margin-bottom: 8px;
+  border: 1px solid var(--border); cursor: pointer;
+}
+.audit-row:hover { border-color: var(--border2); }
+.audit-header { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.audit-transcript { font-size: 11px; color: var(--text3); line-height: 1.5; font-style: italic; }
+.audit-score {
+  font-size: 13px; font-weight: 700; font-family: 'DM Mono', monospace;
+  margin-left: auto;
+}
+
+/* ── FRENTE HEADERS ── */
+.frente-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 18px; border-radius: var(--radius);
+  margin-bottom: 20px; border: 1px solid;
+}
+.fh-icon { font-size: 22px; }
+.fh-title { font-size: 15px; font-weight: 600; }
+.fh-sub { font-size: 11px; margin-top: 2px; opacity: 0.7; }
+.fh-badge { margin-left: auto; }
+.frente-1 { background: rgba(59,130,246,0.08); border-color: rgba(59,130,246,0.2); }
+.frente-2 { background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.2); }
+.frente-3 { background: rgba(20,184,166,0.08); border-color: rgba(20,184,166,0.2); }
+
+/* ── SECTION LABEL ── */
+.section-label {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--text3); text-transform: uppercase; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+.data-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); font-size: 13px; color: var(--text); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: var(--bg3); }
+
+/* ── FLOATING BUTTONS ── */
+.fab-area {
+  position: fixed; bottom: 28px; right: 28px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 12px;
+  z-index: 999;
+}
+
+.fab {
+  width: 52px; height: 52px; border-radius: 50%;
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; box-shadow: var(--shadow-lg);
+  transition: all 0.2s; position: relative;
+}
+.fab:hover { transform: scale(1.1); }
+.fab:active { transform: scale(0.95); }
+
+.fab-wsp { background: #25d366; animation: fab-pulse 2.5s ease-in-out infinite; }
+@keyframes fab-pulse { 0%,100%{box-shadow: 0 4px 20px rgba(37,211,102,0.4)} 50%{box-shadow: 0 4px 32px rgba(37,211,102,0.7)} }
+
+.fab-ai { background: linear-gradient(135deg, var(--teal), var(--blue)); }
+.fab-ai .fab-notif {
+  position: absolute; top: -2px; right: -2px;
+  width: 16px; height: 16px; border-radius: 50%;
+  background: var(--red); color: #fff;
+  font-size: 9px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bg);
+}
+
+.fab-label {
+  position: absolute; right: 60px;
+  background: var(--bg2); color: var(--text);
+  font-size: 12px; font-weight: 500; padding: 6px 12px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border);
+  white-space: nowrap; pointer-events: none;
+  opacity: 0; transition: opacity 0.2s;
+  box-shadow: var(--shadow);
+}
+.fab:hover .fab-label { opacity: 1; }
+
+/* ── AI CHAT POPUP ── */
+.ai-popup {
+  position: fixed; bottom: 96px; right: 28px;
+  width: 340px; background: var(--bg2);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg); z-index: 998;
+  display: none; flex-direction: column;
+  animation: popup-in 0.2s ease;
+}
+.ai-popup.open { display: flex; }
+@keyframes popup-in { from { opacity:0; transform: translateY(10px) scale(0.97); } to { opacity:1; transform: translateY(0) scale(1); } }
+
+.popup-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+}
+.popup-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+}
+.popup-title { font-size: 13px; font-weight: 600; color: var(--text); }
+.popup-status { font-size: 10px; color: var(--green); }
+.popup-close {
+  margin-left: auto; width: 24px; height: 24px; border-radius: 6px;
+  background: var(--bg3); border: none; cursor: pointer;
+  color: var(--text2); font-size: 14px; display: flex;
+  align-items: center; justify-content: center; transition: background 0.15s;
+}
+.popup-close:hover { background: var(--bg4); }
+
+.popup-msgs { height: 260px; overflow-y: auto; padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; }
+.popup-msgs::-webkit-scrollbar { width: 3px; }
+.popup-msgs::-webkit-scrollbar-thumb { background: var(--bg4); }
+
+.popup-input-area { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 8px; }
+.popup-input {
+  flex: 1; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-size: 12px; padding: 7px 10px; outline: none;
+  font-family: 'DM Sans', sans-serif; transition: border-color 0.15s;
+}
+.popup-input:focus { border-color: var(--teal); }
+.popup-input::placeholder { color: var(--text3); }
+.popup-send {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, var(--teal), var(--blue));
+  border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+}
+.popup-send svg { width: 13px; height: 13px; color: #fff; }
+
+/* ── TOAST ── */
+.toast-container { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 10px 14px;
+  font-size: 12px; color: var(--text); display: flex; align-items: center; gap: 8px;
+  box-shadow: var(--shadow); min-width: 240px;
+  animation: toast-in 0.25s ease;
+  border-left: 3px solid var(--green);
+}
+.toast.warning { border-left-color: var(--amber); }
+.toast.error { border-left-color: var(--red); }
+@keyframes toast-in { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+
+/* ── STUDENT PORTAL VIEW ── */
+.portal-header {
+  background: linear-gradient(135deg, rgba(34,197,94,0.15), rgba(20,184,166,0.1));
+  border: 1px solid rgba(34,197,94,0.2);
+  border-radius: var(--radius); padding: 20px 22px; margin-bottom: 20px;
+}
+.portal-greeting { font-size: 20px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.portal-sub { font-size: 13px; color: var(--text2); }
+.portal-stats { display: flex; gap: 20px; margin-top: 14px; }
+.portal-stat { text-align: center; }
+.portal-stat-val { font-size: 22px; font-weight: 700; font-family: 'DM Mono', monospace; color: var(--green); }
+.portal-stat-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; }
+
+.content-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 12px 14px; background: var(--bg3);
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  margin-bottom: 10px; cursor: pointer; transition: all 0.15s;
+}
+.content-item:hover { border-color: var(--green); }
+.content-icon {
+  width: 36px; height: 36px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.content-title { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.content-desc { font-size: 11px; color: var(--text3); }
+.content-meta { display: flex; gap: 6px; margin-top: 6px; }
+
+/* ── PREDICTION CARD ── */
+.pred-card {
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 8px;
+}
+.pred-header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.pred-risk-bar { margin-top: 6px; }
+
+/* ── DIVIDER ── */
+.divider { height: 1px; background: var(--border); margin: 16px 0; }
+
+/* ── INPUT ── */
+input[type=text], textarea {
+  font-family: 'DM Sans', sans-serif;
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- FLOATING BUTTONS -->
+<div class="fab-area">
+  <div class="fab fab-wsp" onclick="showToast('Abriendo WhatsApp Business...', 'success')" title="">
+    <span style="font-size:22px">💬</span>
+    <span class="fab-label">WhatsApp Business</span>
+  </div>
+  <div class="fab fab-ai" onclick="toggleAiPopup()" title="">
+    <span style="font-size:20px">🤖</span>
+    <div class="fab-notif" id="aiNotifDot">3</div>
+    <span class="fab-label">Asistente IA · Rossy</span>
+  </div>
+</div>
+
+<!-- AI CHAT POPUP -->
+<div class="ai-popup" id="aiPopup">
+  <div class="popup-header">
+    <div class="popup-avatar">🤖</div>
+    <div>
+      <div class="popup-title">Asistente de Rossy</div>
+      <div class="popup-status">● En línea · Datos en tiempo real</div>
+    </div>
+    <button class="popup-close" onclick="toggleAiPopup()">✕</button>
+  </div>
+  <div class="popup-msgs" id="popupMsgs">
+    <div>
+      <div class="msg-sender">Asistente IA</div>
+      <div class="msg-bubble msg-ai">Hola Rossy 👋 Esta semana tienes <strong>3 estudiantes en riesgo de abandono</strong> y 1 con estrés financiero crítico (9.1/10). ¿Quieres actuar ahora?</div>
+    </div>
+  </div>
+  <div class="popup-input-area">
+    <input type="text" class="popup-input" id="popupInput" placeholder="Pregunta sobre tus estudiantes..." onkeydown="if(event.key==='Enter') sendPopup()">
+    <button class="popup-send" onclick="sendPopup()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">F$</div>
+        <div>
+          <div class="brand-name">FinanzApp</div>
+          <div class="brand-sub">by Vintiz AI</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Principal</div>
+      <div class="nav-item active" onclick="navigate('home', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="navigate('students', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Estudiantes
+        <span class="nav-badge">50</span>
+      </div>
+      <div class="nav-item" onclick="navigate('modules', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        Módulos
+      </div>
+      <div class="nav-item" onclick="navigate('portal', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+        Vista Estudiante
+      </div>
+
+      <div class="nav-label" style="margin-top:8px">3 Frentes VALE</div>
+      <div class="nav-item" onclick="navigate('frente1', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.85 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.96 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 8.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        <span style="color:var(--blue)">F1: Ejecución</span>
+      </div>
+      <div class="nav-item" onclick="navigate('frente2', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span style="color:var(--purple)">F2: Auditoría · Vero</span>
+        <span class="nav-badge" style="background:var(--purple)">2</span>
+      </div>
+      <div class="nav-item" onclick="navigate('frente3', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#14b8a6" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span style="color:var(--teal)">F3: Inteligencia</span>
+      </div>
+
+      <div class="nav-label" style="margin-top:8px">Contenido</div>
+      <div class="nav-item" onclick="navigate('schedule', this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Envíos WhatsApp
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="user-avatar">RS</div>
+        <div>
+          <div class="user-name">Rossy</div>
+          <div class="user-role">Administradora</div>
+        </div>
+        <div class="user-dot"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div style="flex:1">
+        <div class="topbar-title" id="pageTitle">Dashboard general</div>
+        <div class="topbar-sub" id="pageSub">Semana 3 · Cohorte Enero 2026</div>
+      </div>
+      <div class="topbar-controls">
+        <div class="wsp-live"><div class="wsp-dot"></div> WhatsApp activo</div>
+        <div class="view-toggle">
+          <button class="vt-btn active" onclick="setWeek(this)">Semana</button>
+          <button class="vt-btn" onclick="setWeek(this)">Mes</button>
+          <button class="vt-btn" onclick="setWeek(this)">Total</button>
+        </div>
+        <div class="icon-btn" onclick="showToast('Sin nuevas notificaciones', 'success')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <div class="notif-dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGES -->
+    <div class="content">
+
+      <!-- ═══ PAGE: HOME ═══ -->
+      <div class="page active" id="page-home">
+        <div class="metrics-row">
+          <div class="metric metric-accent green">
+            <div class="metric-label">Usuarios activos</div>
+            <div class="metric-val" data-count="43">0</div>
+            <div class="metric-delta delta-up">↑ 86% esta semana</div>
+          </div>
+          <div class="metric metric-accent teal">
+            <div class="metric-label">Estrés financiero prom.</div>
+            <div class="metric-val" data-count="62" data-suffix="/10" data-divide="10">0</div>
+            <div class="metric-delta delta-up">↓ Bajó 1.4 vs inicio</div>
+          </div>
+          <div class="metric metric-accent amber">
+            <div class="metric-label">Impl. de hábitos</div>
+            <div class="metric-val" data-count="61" data-suffix="%">0</div>
+            <div class="metric-delta delta-up">↑ +12% vs semana ant.</div>
+          </div>
+          <div class="metric metric-accent red">
+            <div class="metric-label">En riesgo abandono</div>
+            <div class="metric-val" data-count="3" style="color:var(--red)">0</div>
+            <div class="metric-delta delta-down">↑ +1 vs semana ant.</div>
+          </div>
+        </div>
+
+        <div class="mb-20">
+          <div class="section-label">Alertas activas</div>
+          <div class="alert alert-red">
+            <span class="alert-icon">🔴</span>
+            <div><strong>Jorge López</strong> — 4 días sin actividad. Diagnóstico: estrés 8.4/10. Alto riesgo de abandono detectado por Vero.</div>
+            <button class="alert-action red" onclick="showToast('Mensaje enviado a Jorge López ✓', 'success')">Contactar</button>
+          </div>
+          <div class="alert alert-amber">
+            <span class="alert-icon">🟡</span>
+            <div><strong>Carlos M. y Diana M.</strong> — Bajaron su frecuencia de interacción esta semana. Módulo de presupuesto estancado.</div>
+            <button class="alert-action amber" onclick="showToast('Recordatorio programado para mañana 8am ✓', 'success')">Recordar</button>
+          </div>
+          <div class="alert alert-green">
+            <span class="alert-icon">🟢</span>
+            <div><strong>Valentina R.</strong> completó el módulo 3 (Ahorro) con 90% de implementación. Listo para módulo 4.</div>
+            <button class="alert-action green" onclick="showToast('Acceso a Módulo 4 desbloqueado ✓', 'success')">Desbloquear</button>
+          </div>
+        </div>
+
+        <div class="grid-2-1 mb-16">
+          <div class="card">
+            <div class="card-title">
+              <svg class="card-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Actividad semanal de conversaciones
+            </div>
+            <div class="chart-bars" id="activityChart">
+              <!-- JS-generated bars -->
+            </div>
+            <div style="display:flex; justify-content:space-between; margin-top:8px;">
+              <span style="font-size:10px;color:var(--text3)">Lun</span>
+              <span style="font-size:10px;color:var(--text3)">Mar</span>
+              <span style="font-size:10px;color:var(--text3)">Mié</span>
+              <span style="font-size:10px;color:var(--text3)">Jue</span>
+              <span style="font-size:10px;color:var(--text3)">Vie</span>
+              <span style="font-size:10px;color:var(--text3)">Sáb</span>
+              <span style="font-size:10px;color:var(--text3)">Dom</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">🤖 Chat con Rossy</div>
+            <div class="chat-container">
+              <div class="chat-msgs" id="homeChatMsgs">
+                <div>
+                  <div class="msg-sender">Asistente IA</div>
+                  <div class="msg-bubble msg-ai">Rossy, tienes <strong>43 estudiantes activos</strong> esta semana. El módulo de presupuesto tiene más demanda — 124 interacciones. ¿Quieres el resumen completo?</div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <input type="text" class="chat-input" id="homeChatInput" placeholder="Pregunta lo que necesites..." onkeydown="if(event.key==='Enter') sendChat('homeChat', 'homeChatMsgs')">
+                <button class="send-btn" onclick="sendChat('homeChat', 'homeChatMsgs')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: STUDENTS ═══ -->
+      <div class="page" id="page-students">
+        <div class="metrics-row">
+          <div class="metric"><div class="metric-label">Total inscritos</div><div class="metric-val" style="color:var(--green)">50</div><div class="metric-delta delta-neutral">Cohorte Enero 2026</div></div>
+          <div class="metric"><div class="metric-label">Activos esta semana</div><div class="metric-val">43</div><div class="metric-delta delta-up">↑ 86%</div></div>
+          <div class="metric"><div class="metric-label">Completaron diagnóstico</div><div class="metric-val">47</div><div class="metric-delta delta-up">94%</div></div>
+          <div class="metric"><div class="metric-label">Promedio avance</div><div class="metric-val">61%</div><div class="metric-delta delta-up">↑ +8% esta semana</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title" style="justify-content:space-between">
+            <span>Todos los estudiantes</span>
+            <div style="display:flex;gap:8px">
+              <select style="background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-size:12px;padding:4px 8px;font-family:'DM Sans',sans-serif" onchange="filterStudents(this.value)">
+                <option value="all">Todos</option>
+                <option value="risk">En riesgo</option>
+                <option value="active">Activos</option>
+                <option value="inactive">Inactivos</option>
+              </select>
+            </div>
+          </div>
+          <table class="data-table" id="studentsTable">
+            <thead>
+              <tr>
+                <th>Estudiante</th>
+                <th>Módulo actual</th>
+                <th>Avance</th>
+                <th>Estrés</th>
+                <th>Sentimiento</th>
+                <th>Estado</th>
+                <th>Acción</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: MODULES ═══ -->
+      <div class="page" id="page-modules">
+        <div class="section-label">Programa de finanzas personales</div>
+        <div class="module-grid mb-20">
+          <div class="module-card" onclick="navigate('frente1', document.querySelector('.nav-item:nth-child(7)'))">
+            <div class="module-icon" style="background:rgba(59,130,246,0.15)">📊</div>
+            <div class="module-name">Módulo 1 · Diagnóstico inicial</div>
+            <div class="module-desc">Evalúa conocimiento financiero base y nivel de estrés conductual. Define la ruta personalizada.</div>
+            <div class="module-footer">
+              <div class="badge badge-green">50 estudiantes</div>
+              <div class="wsp-live" style="font-size:10px"><div class="wsp-dot"></div>Live</div>
+            </div>
+            <div style="margin-top:10px"><div class="prog-wrap"><div class="prog-fill" style="width:100%;background:var(--blue)"></div></div></div>
+          </div>
+          <div class="module-card">
+            <div class="module-icon" style="background:var(--green-dim)">💰</div>
+            <div class="module-name">Módulo 2 · Presupuesto personal</div>
+            <div class="module-desc">Plantillas Excel, videos paso a paso y lecciones cortas para organizar el salario en 3 partes.</div>
+            <div class="module-footer">
+              <div class="badge badge-teal">38 activos</div>
+              <div class="wsp-live" style="font-size:10px"><div class="wsp-dot"></div>Live</div>
+            </div>
+            <div style="margin-top:10px"><div class="prog-wrap"><div class="prog-fill" style="width:76%;background:var(--green)"></div></div></div>
+          </div>
+          <div class="module-card">
+            <div class="module-icon" style="background:var(--amber-dim)">🐷</div>
+            <div class="module-name">Módulo 3 · Hábitos de ahorro</div>
+            <div class="module-desc">Retos semanales gamificados, seguimiento de metas y estímulos conductuales personalizados.</div>
+            <div class="module-footer">
+              <div class="badge badge-amber">25 activos</div>
+              <div class="wsp-live" style="font-size:10px"><div class="wsp-dot"></div>Live</div>
+            </div>
+            <div style="margin-top:10px"><div class="prog-wrap"><div class="prog-fill" style="width:50%;background:var(--amber)"></div></div></div>
+          </div>
+          <div class="module-card">
+            <div class="module-icon" style="background:var(--red-dim)">📉</div>
+            <div class="module-name">Módulo 4 · Manejo de deudas</div>
+            <div class="module-desc">Estrategias para salir de deudas, priorización y evitar sobreendeudamiento futuro.</div>
+            <div class="module-footer">
+              <div class="badge badge-red">18 activos</div>
+              <div class="wsp-live" style="font-size:10px"><div class="wsp-dot"></div>Live</div>
+            </div>
+            <div style="margin-top:10px"><div class="prog-wrap"><div class="prog-fill" style="width:36%;background:var(--red)"></div></div></div>
+          </div>
+          <div class="module-card">
+            <div class="module-icon" style="background:var(--teal-dim)">📈</div>
+            <div class="module-name">Módulo 5 · Inversión básica</div>
+            <div class="module-desc">Primeros pasos para hacer crecer el dinero con seguridad. CDTs, fondos y más.</div>
+            <div class="module-footer">
+              <div class="badge badge-gray">10 activos</div>
+              <div class="wsp-live" style="font-size:10px"><div class="wsp-dot"></div>Live</div>
+            </div>
+            <div style="margin-top:10px"><div class="prog-wrap"><div class="prog-fill" style="width:20%;background:var(--teal)"></div></div></div>
+          </div>
+          <div class="module-card" style="border-style:dashed;opacity:0.5">
+            <div class="module-icon" style="background:var(--bg4)">＋</div>
+            <div class="module-name">Nuevo módulo</div>
+            <div class="module-desc">Agrega un módulo personalizado al programa de Rossy.</div>
+            <div class="module-footer"><div class="badge badge-gray">Próximamente</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: STUDENT PORTAL ═══ -->
+      <div class="page" id="page-portal">
+        <div class="portal-header">
+          <div class="portal-greeting">¡Hola, Ana! 👋</div>
+          <div class="portal-sub">Semana 3 · Módulo 2 en progreso · Tu racha actual: 🔥 5 días</div>
+          <div class="portal-stats">
+            <div class="portal-stat"><div class="portal-stat-val">78%</div><div class="portal-stat-label">Avance</div></div>
+            <div class="portal-stat"><div class="portal-stat-val">5.1</div><div class="portal-stat-label">Estrés /10</div></div>
+            <div class="portal-stat"><div class="portal-stat-val">14</div><div class="portal-stat-label">Días activa</div></div>
+            <div class="portal-stat"><div class="portal-stat-val">3/5</div><div class="portal-stat-label">Módulos</div></div>
+          </div>
+        </div>
+        <div class="grid-2-1">
+          <div>
+            <div class="section-label">Contenido de esta semana</div>
+            <div class="content-item">
+              <div class="content-icon" style="background:var(--blue-dim)">🎬</div>
+              <div style="flex:1">
+                <div class="content-title">Video · Cómo organizar tu salario en 3 partes</div>
+                <div class="content-desc">Duración: 8 min · Enviado por WhatsApp el lunes 8am</div>
+                <div class="content-meta"><div class="badge badge-green">Visto ✓</div><div class="badge badge-blue">Módulo 2</div></div>
+              </div>
+            </div>
+            <div class="content-item">
+              <div class="content-icon" style="background:var(--green-dim)">📊</div>
+              <div style="flex:1">
+                <div class="content-title">Plantilla Excel · Presupuesto mensual editable</div>
+                <div class="content-desc">Archivo para descargar · Enviado el miércoles 9am</div>
+                <div class="content-meta"><div class="badge badge-amber">Pendiente</div><div class="badge badge-blue">Módulo 2</div></div>
+              </div>
+            </div>
+            <div class="content-item">
+              <div class="content-icon" style="background:var(--amber-dim)">📝</div>
+              <div style="flex:1">
+                <div class="content-title">Lección · Los 3 errores más comunes al presupuestar</div>
+                <div class="content-desc">Lectura: 4 min · Disponible hoy</div>
+                <div class="content-meta"><div class="badge badge-gray">Nuevo</div><div class="badge badge-blue">Módulo 2</div></div>
+              </div>
+            </div>
+            <div class="section-label" style="margin-top:16px">Tu reto de esta semana</div>
+            <div class="card card-sm" style="background:var(--green-dim);border-color:rgba(34,197,94,0.2)">
+              <div style="font-size:13px;font-weight:600;color:var(--green);margin-bottom:6px">🎯 Reto: Crear tu primer presupuesto completo</div>
+              <div style="font-size:12px;color:var(--text2);line-height:1.5">Llena la plantilla Excel con tus ingresos y gastos reales del mes. Envíala por WhatsApp al finalizar para que Rossy valide tu avance.</div>
+              <button style="margin-top:10px;background:var(--green);border:none;color:#fff;padding:7px 16px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:500;font-family:'DM Sans',sans-serif" onclick="showToast('✅ Reto marcado como iniciado. ¡Éxito Ana!', 'success')">Comenzar reto →</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-title">💬 Asistente de acompañamiento</div>
+            <div class="chat-container" style="height:320px">
+              <div class="chat-msgs" id="portalChatMsgs">
+                <div>
+                  <div class="msg-sender">Agente IA</div>
+                  <div class="msg-bubble msg-ai">Hola Ana 😊 Estoy aquí para ayudarte. Vi que aún no has descargado la plantilla de presupuesto. ¿Tienes alguna duda sobre cómo usarla?</div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <input type="text" class="chat-input" id="portalChatInput" placeholder="Escríbele al agente..." onkeydown="if(event.key==='Enter') sendPortalChat()">
+                <button class="send-btn" onclick="sendPortalChat()">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: FRENTE 1 — EJECUCIÓN ═══ -->
+      <div class="page" id="page-frente1">
+        <div class="frente-header frente-1">
+          <div class="fh-icon">⚡</div>
+          <div>
+            <div class="fh-title" style="color:var(--blue)">Frente 1: Ejecución — El Músculo Operativo</div>
+            <div class="fh-sub">VALE opera 24/7 enviando contenido, respondiendo dudas y haciendo diagnósticos por WhatsApp</div>
+          </div>
+          <div class="fh-badge"><div class="badge badge-blue">272 interacciones esta semana</div></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric"><div class="metric-label">Mensajes enviados</div><div class="metric-val" style="color:var(--blue)">847</div><div class="metric-delta delta-up">↑ Esta semana</div></div>
+          <div class="metric"><div class="metric-label">Dudas resueltas</div><div class="metric-val">272</div><div class="metric-delta delta-up">91% auto IA</div></div>
+          <div class="metric"><div class="metric-label">Contenido entregado</div><div class="metric-val">150</div><div class="metric-delta delta-neutral">3 envíos × 50</div></div>
+          <div class="metric"><div class="metric-label">Diagnósticos activos</div><div class="metric-val" style="color:var(--green)">47</div><div class="metric-delta delta-up">94% completaron</div></div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Conversaciones activas por módulo</div>
+            <div id="f1ModuleList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Agente IA · Diagnóstico</div>
+            <div class="chat-container">
+              <div class="chat-msgs" id="f1ChatMsgs">
+                <div>
+                  <div class="msg-sender">Agente Diagnóstico</div>
+                  <div class="msg-bubble msg-ai">Soy el agente de diagnóstico. Esta semana evalué a <strong>47 estudiantes</strong>. Identifico nivel de conocimiento financiero y estrés conductual. ¿Qué quieres saber?</div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <input type="text" class="chat-input" id="f1ChatInput" placeholder="Ej: ¿Quién tiene menos conocimiento?" onkeydown="if(event.key==='Enter') sendChat('f1Chat', 'f1ChatMsgs')">
+                <button class="send-btn" onclick="sendChat('f1Chat', 'f1ChatMsgs')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: FRENTE 2 — AUDITORÍA ═══ -->
+      <div class="page" id="page-frente2">
+        <div class="frente-header frente-2">
+          <div class="fh-icon">🛡️</div>
+          <div>
+            <div class="fh-title" style="color:var(--purple)">Frente 2: Auditoría — Vero, la Supervisora IA</div>
+            <div class="fh-sub">Vero lee el 100% de las conversaciones, detecta sentimiento y alerta sobre estudiantes en riesgo</div>
+          </div>
+          <div class="fh-badge"><div class="badge badge-purple">Supervisión 100%</div></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric"><div class="metric-label">Conversaciones auditadas</div><div class="metric-val" style="color:var(--purple)">272</div><div class="metric-delta delta-up">100% esta semana</div></div>
+          <div class="metric"><div class="metric-label">Sentimiento positivo</div><div class="metric-val">68%</div><div class="metric-delta delta-up">↑ +5% vs semana ant.</div></div>
+          <div class="metric"><div class="metric-label">Alertas de frustración</div><div class="metric-val" style="color:var(--amber)">9</div><div class="metric-delta delta-down">Requieren atención</div></div>
+          <div class="metric"><div class="metric-label">Score calidad prom.</div><div class="metric-val">8.7</div><div class="metric-delta delta-up">/10 · Excelente</div></div>
+        </div>
+
+        <div class="grid-2-1 mb-16">
+          <div class="card">
+            <div class="card-title">Transcripciones auditadas por Vero</div>
+            <div id="auditList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Distribución sentimiento</div>
+            <div id="sentimentChart" style="padding:8px 0"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: FRENTE 3 — INTELIGENCIA ═══ -->
+      <div class="page" id="page-frente3">
+        <div class="frente-header frente-3">
+          <div class="fh-icon">🧠</div>
+          <div>
+            <div class="fh-title" style="color:var(--teal)">Frente 3: Inteligencia de Negocios — GPS Estratégico</div>
+            <div class="fh-sub">Analítica predictiva, predicción de abandono y recomendaciones automáticas para Rossy</div>
+          </div>
+          <div class="fh-badge"><div class="badge badge-teal">Datos en tiempo real</div></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric"><div class="metric-label">Predicción retención</div><div class="metric-val" style="color:var(--green)">94%</div><div class="metric-delta delta-up">↑ Excelente</div></div>
+          <div class="metric"><div class="metric-label">Riesgo churn crítico</div><div class="metric-val" style="color:var(--red)">3</div><div class="metric-delta delta-down">Esta semana</div></div>
+          <div class="metric"><div class="metric-label">Módulo más débil</div><div class="metric-val" style="font-size:16px;color:var(--amber)">Presup.</div><div class="metric-delta delta-neutral">62% tiene dudas</div></div>
+          <div class="metric"><div class="metric-label">ROI estimado Rossy</div><div class="metric-val" style="color:var(--teal)">82%</div><div class="metric-delta delta-up">Ahorro operativo</div></div>
+        </div>
+
+        <div class="grid-2 mb-16">
+          <div class="card">
+            <div class="card-title">🔴 Predicción de abandono (Churn)</div>
+            <div style="font-size:11px;color:var(--text3);margin-bottom:12px">Estudiantes con mayor probabilidad de desertar esta semana según Vero</div>
+            <div id="churnList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">💡 Recomendaciones automáticas</div>
+            <div id="recoList"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">Evolución estrés financiero del grupo</div>
+            <div id="stressChart" style="padding:8px 0"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">🤖 Consulta al analista IA</div>
+            <div class="chat-container">
+              <div class="chat-msgs" id="f3ChatMsgs">
+                <div>
+                  <div class="msg-sender">Analista IA · Frente 3</div>
+                  <div class="msg-bubble msg-ai">Rossy, con los datos de esta semana te recomiendo <strong>reforzar el módulo de presupuesto</strong>. 31 de tus 50 estudiantes tienen dudas recurrentes sobre cómo distribuir el salario. ¿Quiero que genere un contenido extra?</div>
+                </div>
+              </div>
+              <div class="chat-input-area">
+                <input type="text" class="chat-input" id="f3ChatInput" placeholder="Ej: ¿Cuándo colapsa la cohorte?" onkeydown="if(event.key==='Enter') sendChat('f3Chat', 'f3ChatMsgs')">
+                <button class="send-btn" onclick="sendChat('f3Chat', 'f3ChatMsgs')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE: SCHEDULE ═══ -->
+      <div class="page" id="page-schedule">
+        <div class="grid-2-1">
+          <div>
+            <div class="section-label">Envíos programados esta semana</div>
+            <div class="schedule-item">
+              <div class="sched-time">Lun 8am</div>
+              <div class="sched-info">
+                <div class="sched-title">Lección semana 3 · Video "Organiza tu salario"</div>
+                <div class="sched-desc">Texto + Video · 50 destinatarios</div>
+              </div>
+              <div class="badge badge-green">Enviado ✓</div>
+            </div>
+            <div class="schedule-item">
+              <div class="sched-time">Mié 9am</div>
+              <div class="sched-info">
+                <div class="sched-title">Plantilla Excel · Presupuesto mensual editable</div>
+                <div class="sched-desc">Archivo Excel · 50 destinatarios</div>
+              </div>
+              <div class="badge badge-green">Enviado ✓</div>
+            </div>
+            <div class="schedule-item">
+              <div class="sched-time">Vie 7pm</div>
+              <div class="sched-info">
+                <div class="sched-title">Recordatorio + reto semanal</div>
+                <div class="sched-desc">Texto · "¿Completaste tu presupuesto esta semana?"</div>
+              </div>
+              <div class="badge badge-amber">Programado</div>
+            </div>
+            <div class="schedule-item">
+              <div class="sched-time">Dom 10am</div>
+              <div class="sched-info">
+                <div class="sched-title">Diagnóstico semanal automático (Agente IA)</div>
+                <div class="sched-desc">Evaluación de avance · Actualiza métricas del dashboard</div>
+              </div>
+              <div class="badge badge-gray">Pendiente</div>
+            </div>
+
+            <div class="section-label" style="margin-top:20px">Crear nuevo envío</div>
+            <div class="card card-sm">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+                <div>
+                  <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Tipo de contenido</div>
+                  <select style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;padding:8px 10px;font-family:'DM Sans',sans-serif">
+                    <option>📝 Texto / Lección</option>
+                    <option>🎬 Video</option>
+                    <option>📊 Archivo Excel</option>
+                    <option>🔔 Recordatorio</option>
+                  </select>
+                </div>
+                <div>
+                  <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Destinatarios</div>
+                  <select style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:12px;padding:8px 10px;font-family:'DM Sans',sans-serif">
+                    <option>Todos (50)</option>
+                    <option>Módulo 2 activos (38)</option>
+                    <option>En riesgo (3)</option>
+                  </select>
+                </div>
+              </div>
+              <input type="text" class="chat-input" style="width:100%;margin-bottom:10px" placeholder="Mensaje o descripción del contenido...">
+              <button style="background:var(--green);border:none;color:#fff;padding:8px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;font-family:'DM Sans',sans-serif;width:100%" onclick="showToast('📅 Envío programado para el próximo horario disponible ✓', 'success')">Programar envío por WhatsApp →</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">Chat · Asistente de envíos</div>
+            <div class="card">
+              <div class="chat-container" style="height:400px">
+                <div class="chat-msgs" id="schedChatMsgs">
+                  <div>
+                    <div class="msg-sender">Agente IA</div>
+                    <div class="msg-bubble msg-ai">Rossy, esta semana ya envié <strong>2 de 3</strong> mensajes programados. El viernes envío el recordatorio del reto. ¿Quieres agregar un mensaje motivacional extra para los estudiantes rezagados?</div>
+                  </div>
+                </div>
+                <div class="chat-input-area">
+                  <input type="text" class="chat-input" id="schedChatInput" placeholder="Escríbeme lo que necesitas..." onkeydown="if(event.key==='Enter') sendChat('schedChat', 'schedChatMsgs')">
+                  <button class="send-btn" onclick="sendChat('schedChat', 'schedChatMsgs')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════
+// DATA
+// ═══════════════════════════════
+const STUDENTS = [
+  {id:1, name:'Ana Pérez', initials:'AP', module:'Módulo 2 · Presupuesto', progress:78, stress:5.1, sentiment:'motivated', status:'active', color:'#3b82f6', bg:'rgba(59,130,246,0.15)'},
+  {id:2, name:'Carlos M.', initials:'CM', module:'Módulo 1 · Diagnóstico', progress:45, stress:6.8, sentiment:'stressed', status:'active', color:'#22c55e', bg:'rgba(34,197,94,0.15)'},
+  {id:3, name:'Valentina R.', initials:'VR', module:'Módulo 3 · Ahorro', progress:90, stress:4.2, sentiment:'motivated', status:'active', color:'#f59e0b', bg:'rgba(245,158,11,0.15)'},
+  {id:4, name:'Jorge López', initials:'JL', module:'Módulo 2 · Presupuesto', progress:32, stress:8.4, sentiment:'frustrated', status:'risk', color:'#ef4444', bg:'rgba(239,68,68,0.15)'},
+  {id:5, name:'Sara Pinto', initials:'SP', module:'Módulo 4 · Deudas', progress:65, stress:5.9, sentiment:'calm', status:'active', color:'#14b8a6', bg:'rgba(20,184,166,0.15)'},
+  {id:6, name:'Pedro H.', initials:'PH', module:'Módulo 5 · Inversión', progress:55, stress:6.0, sentiment:'calm', status:'active', color:'#f59e0b', bg:'rgba(245,158,11,0.15)'},
+  {id:7, name:'Diana M.', initials:'DM', module:'Módulo 2 · Presupuesto', progress:38, stress:7.2, sentiment:'stressed', status:'risk', color:'#a78bfa', bg:'rgba(167,139,250,0.15)'},
+  {id:8, name:'Luisa C.', initials:'LC', module:'Módulo 1 · Diagnóstico', progress:20, stress:9.1, sentiment:'frustrated', status:'risk', color:'#ef4444', bg:'rgba(239,68,68,0.15)'},
+  {id:9, name:'Andrés F.', initials:'AF', module:'Módulo 3 · Ahorro', progress:72, stress:5.5, sentiment:'calm', status:'active', color:'#22c55e', bg:'rgba(34,197,94,0.15)'},
+  {id:10, name:'Mariana V.', initials:'MV', module:'Módulo 2 · Presupuesto', progress:81, stress:4.8, sentiment:'motivated', status:'active', color:'#3b82f6', bg:'rgba(59,130,246,0.15)'},
+];
+
+const SENT_LABELS = {motivated:'😊 Motivado', calm:'😌 Tranquilo', stressed:'😰 Estresado', frustrated:'😤 Frustrado'};
+const SENT_CLASS = {motivated:'sent-motivated', calm:'sent-calm', stressed:'sent-stressed', frustrated:'sent-frustrated'};
+
+const AI_REPLIES = {
+  homeChat: [
+    "Esta semana el módulo de Presupuesto tuvo 124 interacciones — es donde más dudas hay. Sugiero un video refuerzo.",
+    "Ana Pérez, Valentina R. y Mariana V. son tus estudiantes más avanzadas. Están listas para el siguiente módulo.",
+    "El estrés financiero del grupo bajó de 7.6 a 6.2 en 3 semanas. Van muy bien, Rossy 🎯",
+    "Los envíos de los lunes tienen 92% de apertura en WhatsApp. El mejor día para enviar contenido clave.",
+  ],
+  f1Chat: [
+    "Jorge López tiene conocimiento 3.1/10 — el más bajo del grupo. Lleva 4 días sin responder al agente.",
+    "El diagnóstico muestra que 62% del grupo tiene debilidades en presupuesto y 38% en hábitos de ahorro.",
+    "Esta semana el agente resolvió 247 dudas de forma autónoma. Solo 25 requirieron escalamiento a Rossy.",
+    "Los viernes hay 40% más interacciones que cualquier otro día — los estudiantes repasan antes del fin de semana.",
+  ],
+  f3Chat: [
+    "Predicción: si Jorge López no interactúa esta semana, hay 87% de probabilidad de abandono. Recomiendo contacto directo.",
+    "Sugiero crear un módulo de refuerzo de presupuesto para las semanas 4-5. El 62% lo necesita.",
+    "La retención proyectada para esta cohorte es 94% si mantienes el ritmo actual de envíos.",
+    "Diana M. y Luisa C. muestran patrones similares a estudiantes que abandonaron en cohortes anteriores.",
+  ],
+  schedChat: [
+    "Agregué el mensaje motivacional al calendario del jueves 6pm. Llegará a los 7 estudiantes rezagados.",
+    "Los recordatorios de los viernes tienen 88% de respuesta en las primeras 2 horas. Es tu mejor momento.",
+    "Tengo listo el diagnóstico automático del domingo. Actualizará todas las métricas del dashboard.",
+    "¿Quieres que genere un mensaje personalizado para los 3 estudiantes en riesgo basado en su diagnóstico?",
+  ],
+};
+let chatCounters = {homeChat:0, f1Chat:0, f3Chat:0, schedChat:0};
+
+const POPUP_REPLIES = [
+  "Jorge López no ha interactuado en 4 días. Su estrés es 8.4/10. Recomiendo un mensaje de apoyo hoy.",
+  "Esta semana el grupo avanzó 8% en promedio. Ana y Mariana lideran con +18% de avance.",
+  "Vero detectó frustración en 9 conversaciones. Los 3 casos críticos los tienes en Frente 2.",
+  "El módulo de presupuesto necesita refuerzo urgente — 31 estudiantes lo identificaron como su mayor reto.",
+];
+let popupCount = 0;
+
+// ═══════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════
+const PAGE_TITLES = {
+  home: ['Dashboard general', 'Semana 3 · Cohorte Enero 2026'],
+  students: ['Estudiantes', '50 inscritos · 43 activos esta semana'],
+  modules: ['Módulos del programa', '5 módulos activos · Todos conectados por WhatsApp'],
+  portal: ['Vista Estudiante · Ana Pérez', 'Así ve la plataforma cada estudiante'],
+  frente1: ['Frente 1: Ejecución', 'Muscle operativo · WhatsApp · Agente de diagnóstico y acompañamiento'],
+  frente2: ['Frente 2: Auditoría · Vero', 'Supervisión 100% de conversaciones · Análisis de sentimiento'],
+  frente3: ['Frente 3: Inteligencia de Negocios', 'Predicción de abandono · Recomendaciones automáticas · Dashboard vivo'],
+  schedule: ['Envíos por WhatsApp', 'Programación semanal de contenido y recordatorios'],
+};
+
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const pg = document.getElementById('page-' + page);
+  if (pg) pg.classList.add('active');
+  if (el) el.classList.add('active');
+  const t = PAGE_TITLES[page] || ['Dashboard', ''];
+  document.getElementById('pageTitle').textContent = t[0];
+  document.getElementById('pageSub').textContent = t[1];
+  if (page === 'students') renderStudents('all');
+  if (page === 'frente1') renderF1();
+  if (page === 'frente2') renderF2();
+  if (page === 'frente3') renderF3();
+}
+
+function setWeek(el) {
+  document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+// ═══════════════════════════════
+// STUDENTS TABLE
+// ═══════════════════════════════
+function renderStudents(filter) {
+  const tbody = document.getElementById('studentsTbody');
+  tbody.innerHTML = '';
+  const list = filter === 'all' ? STUDENTS : STUDENTS.filter(s => {
+    if (filter === 'risk') return s.status === 'risk';
+    if (filter === 'active') return s.status === 'active';
+    if (filter === 'inactive') return s.progress < 30;
+    return true;
+  });
+  list.forEach(s => {
+    const bclass = s.progress >= 70 ? 'badge-green' : s.progress >= 50 ? 'badge-amber' : 'badge-red';
+    const stclass = s.status === 'risk' ? 'badge-red' : 'badge-green';
+    const stlabel = s.status === 'risk' ? '⚠ Riesgo' : '● Activo';
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="s-avatar" style="background:${s.bg};color:${s.color}">${s.initials}</div>
+          <span>${s.name}</span>
+        </div>
+      </td>
+      <td style="color:var(--text2);font-size:12px">${s.module}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px">
+          <div class="prog-wrap" style="width:60px"><div class="prog-fill" style="width:${s.progress}%;background:${s.color}"></div></div>
+          <span style="font-size:12px;font-family:'DM Mono',monospace">${s.progress}%</span>
+        </div>
+      </td>
+      <td><span style="font-family:'DM Mono',monospace;font-size:13px;color:${s.stress>7?'var(--red)':s.stress>5.5?'var(--amber)':'var(--green)'}">${s.stress}/10</span></td>
+      <td><div class="sentiment ${SENT_CLASS[s.sentiment]}">${SENT_LABELS[s.sentiment]}</div></td>
+      <td><div class="badge ${stclass}">${stlabel}</div></td>
+      <td>
+        <button style="background:var(--bg3);border:1px solid var(--border);color:var(--text2);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:11px;font-family:'DM Sans',sans-serif" onclick="showToast('Mensaje enviado a ${s.name} ✓', 'success')">Contactar</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterStudents(v) { renderStudents(v); }
+
+// ═══════════════════════════════
+// FRENTE 1 RENDER
+// ═══════════════════════════════
+function renderF1() {
+  const modules = [
+    { name: 'Presupuesto personal', count: 124, pct: 82, color: 'var(--green)' },
+    { name: 'Hábitos de ahorro', count: 87, pct: 58, color: 'var(--teal)' },
+    { name: 'Diagnóstico inicial', count: 50, pct: 33, color: 'var(--blue)' },
+    { name: 'Manejo de deudas', count: 43, pct: 29, color: 'var(--amber)' },
+    { name: 'Inversión básica', count: 18, pct: 12, color: 'var(--purple)' },
+  ];
+  const el = document.getElementById('f1ModuleList');
+  el.innerHTML = modules.map(m => `
+    <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="flex:1">
+        <div style="font-size:13px;font-weight:500;color:var(--text);margin-bottom:5px">${m.name}</div>
+        <div class="prog-wrap"><div class="prog-fill" style="width:${m.pct}%;background:${m.color}"></div></div>
+      </div>
+      <div style="font-size:13px;font-weight:600;font-family:'DM Mono',monospace;color:${m.color};min-width:40px;text-align:right">${m.count}</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════
+// FRENTE 2 RENDER
+// ═══════════════════════════════
+function renderF2() {
+  const audits = [
+    { name:'Ana Pérez', sentiment:'motivated', score:9.2, transcript:'"Entendí perfecto la plantilla. ¿Puedo usarla para meses anteriores también?"', time:'Hoy 10:32am' },
+    { name:'Jorge López', sentiment:'frustrated', score:4.1, transcript:'"No entiendo nada de esto. Llevo 3 semanas y siento que no avanzo. Es muy difícil..."', time:'Hace 4 días' },
+    { name:'Diana M.', sentiment:'stressed', score:6.8, transcript:'"Intento hacer el presupuesto pero siempre me faltan recursos. No sé si esto es para mí."', time:'Ayer 3:15pm' },
+    { name:'Luisa C.', sentiment:'frustrated', score:3.9, transcript:'"El estrés que tengo con las deudas me impide concentrarme en el curso."', time:'Ayer 11am' },
+    { name:'Sara Pinto', sentiment:'calm', score:8.5, transcript:'"Ya pagué 2 deudas con la estrategia del módulo 4. Gracias por el método."', time:'Hoy 9:10am' },
+  ];
+  const el = document.getElementById('auditList');
+  el.innerHTML = audits.map(a => `
+    <div class="audit-row" title="Ver transcripción completa">
+      <div class="audit-header">
+        <div class="sentiment ${SENT_CLASS[a.sentiment]}">${SENT_LABELS[a.sentiment]}</div>
+        <span style="font-size:12px;font-weight:500;color:var(--text)">${a.name}</span>
+        <span style="font-size:10px;color:var(--text3)">${a.time}</span>
+        <div class="audit-score" style="color:${a.score>7?'var(--green)':a.score>5?'var(--amber)':'var(--red)'}">${a.score}/10</div>
+      </div>
+      <div class="audit-transcript">${a.transcript}</div>
+    </div>
+  `).join('');
+
+  const sent = document.getElementById('sentimentChart');
+  const data = [
+    {label:'😊 Motivado', pct:32, color:'var(--green)'},
+    {label:'😌 Tranquilo', pct:36, color:'var(--teal)'},
+    {label:'😰 Estresado', pct:19, color:'var(--amber)'},
+    {label:'😤 Frustrado', pct:13, color:'var(--red)'},
+  ];
+  sent.innerHTML = data.map(d => `
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="font-size:12px;min-width:110px;color:var(--text2)">${d.label}</div>
+      <div class="prog-wrap" style="flex:1"><div class="prog-fill" style="width:${d.pct}%;background:${d.color}"></div></div>
+      <div style="font-size:12px;font-family:'DM Mono',monospace;min-width:32px;text-align:right;color:${d.color}">${d.pct}%</div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════
+// FRENTE 3 RENDER
+// ═══════════════════════════════
+function renderF3() {
+  const churns = [
+    { name:'Jorge López', risk:87, reason:'4 días sin actividad · Estrés 8.4/10 · Frustración detectada', color:'var(--red)' },
+    { name:'Luisa C.', risk:74, reason:'Estrés 9.1/10 · Avance 20% · Menciona abandono en chat', color:'var(--red)' },
+    { name:'Diana M.', risk:61, reason:'Avance estancado 3 semanas · Sentimiento negativo recurrente', color:'var(--amber)' },
+  ];
+  document.getElementById('churnList').innerHTML = churns.map(c => `
+    <div class="pred-card">
+      <div class="pred-header">
+        <div style="font-size:20px">${c.risk>75?'🔴':'🟡'}</div>
+        <div style="flex:1">
+          <div style="font-size:13px;font-weight:600;color:var(--text)">${c.name}</div>
+          <div style="font-size:11px;color:var(--text3)">${c.reason}</div>
+        </div>
+        <div style="font-size:18px;font-weight:700;font-family:'DM Mono',monospace;color:${c.color}">${c.risk}%</div>
+      </div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${c.risk}%;background:${c.color}"></div></div>
+      <button style="margin-top:8px;background:${c.color};border:none;color:${c.risk>75?'#fff':'#000'};padding:5px 12px;border-radius:6px;cursor:pointer;font-size:11px;font-weight:500;font-family:'DM Sans',sans-serif" onclick="showToast('Intervención iniciada para ${c.name} ✓', 'success')">Intervenir ahora →</button>
+    </div>
+  `).join('');
+
+  const recos = [
+    { icon:'💡', text:'Reforzar módulo de presupuesto — 62% del grupo tiene dudas recurrentes', type:'blue' },
+    { icon:'📤', text:'Enviar video motivacional a los 3 estudiantes en riesgo esta semana', type:'amber' },
+    { icon:'🎯', text:'Valentina R. está lista para el módulo 4 — desbloquear acceso', type:'green' },
+    { icon:'📊', text:'El domingo es el mejor día para el diagnóstico semanal — mantener horario', type:'teal' },
+  ];
+  document.getElementById('recoList').innerHTML = recos.map(r => `
+    <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:18px">${r.icon}</span>
+      <div style="flex:1;font-size:12px;color:var(--text2);line-height:1.5">${r.text}</div>
+      <button class="badge badge-${r.type}" style="cursor:pointer;border:none;height:fit-content;flex-shrink:0" onclick="showToast('Acción tomada ✓', 'success')">Aplicar</button>
+    </div>
+  `).join('');
+
+  const stress = document.getElementById('stressChart');
+  const weeks = [{w:'Sem 1', v:7.6}, {w:'Sem 2', v:7.1}, {w:'Sem 3', v:6.2}, {w:'Sem 4', v:null}];
+  stress.innerHTML = '<div style="display:flex;align-items:flex-end;gap:16px;height:80px;padding:0 4px">' +
+    weeks.map(w => `
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="font-size:10px;font-family:'DM Mono',monospace;color:${w.v?'var(--teal)':'var(--text3)'}">${w.v || '?'}</div>
+        <div style="width:100%;border-radius:4px 4px 0 0;background:${w.v?'var(--teal)':'var(--bg4)'};height:${w.v?Math.round(w.v/10*70)+'px':'30px'};transition:height 1s ease"></div>
+        <div style="font-size:10px;color:var(--text3)">${w.w}</div>
+      </div>
+    `).join('') + '</div>' +
+    '<div style="font-size:10px;color:var(--text3);margin-top:8px">↓ El estrés financiero del grupo está bajando semana a semana 🎯</div>';
+}
+
+// ═══════════════════════════════
+// ACTIVITY CHART
+// ═══════════════════════════════
+function renderActivityChart() {
+  const data = [45, 78, 92, 67, 110, 34, 28];
+  const max = Math.max(...data);
+  const el = document.getElementById('activityChart');
+  el.innerHTML = data.map((v, i) => `
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center">
+      <div style="font-size:10px;font-family:'DM Mono',monospace;color:var(--text3);margin-bottom:4px">${v}</div>
+      <div style="width:100%;border-radius:4px 4px 0 0;background:${v===max?'var(--green)':'var(--bg4)'};height:${Math.round(v/max*68)}px;transition:height 1s ease ${i*0.1}s;cursor:pointer" title="${v} interacciones"></div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════════════════════
+// ANIMATED COUNTERS
+// ═══════════════════════════════
+function animateCounters() {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    const suffix = el.dataset.suffix || '';
+    const divide = el.dataset.divide ? parseInt(el.dataset.divide) : null;
+    let start = 0;
+    const step = target / 40;
+    const timer = setInterval(() => {
+      start = Math.min(start + step, target);
+      const val = divide ? (start / divide).toFixed(1) : Math.round(start);
+      el.textContent = val + suffix;
+      if (start >= target) clearInterval(timer);
+    }, 30);
+  });
+}
+
+// ═══════════════════════════════
+// CHAT LOGIC
+// ═══════════════════════════════
+function sendChat(chatId, msgsId) {
+  const inputMap = { homeChat:'homeChatInput', f1Chat:'f1ChatInput', f3Chat:'f3ChatInput', schedChat:'schedChatInput' };
+  const inp = document.getElementById(inputMap[chatId]);
+  const msgs = document.getElementById(msgsId);
+  if (!inp || !inp.value.trim()) return;
+  appendMsg(msgs, 'user', inp.value, false);
+  inp.value = '';
+  const replies = AI_REPLIES[chatId] || ['Entendido. Analizando los datos...'];
+  const idx = chatCounters[chatId]++ % replies.length;
+  setTimeout(() => {
+    appendMsg(msgs, 'ai', replies[idx], true);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 700);
+}
+
+function sendPortalChat() {
+  const inp = document.getElementById('portalChatInput');
+  const msgs = document.getElementById('portalChatMsgs');
+  if (!inp.value.trim()) return;
+  appendMsg(msgs, 'user', inp.value, false);
+  inp.value = '';
+  const studentReplies = [
+    "Claro, Ana. La plantilla tiene 3 secciones: Ingresos, Gastos fijos y Gastos variables. Empieza por llenar tus ingresos del mes 💪",
+    "Perfectamente. El truco del presupuesto 50/30/20: 50% necesidades, 30% deseos, 20% ahorro. ¿Lo quieres explicado con un ejemplo real?",
+    "Ese es un gran avance. Recuerda que el objetivo no es la perfección, sino la consistencia. Cada semana mejora un poco 🌱",
+    "¡Excelente pregunta! Envíale tu presupuesto a Rossy por WhatsApp cuando lo termines para que ella lo valide y te dé puntos.",
+  ];
+  setTimeout(() => {
+    appendMsg(msgs, 'ai', studentReplies[Math.floor(Math.random()*studentReplies.length)], true);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 600);
+}
+
+function sendPopup() {
+  const inp = document.getElementById('popupInput');
+  const msgs = document.getElementById('popupMsgs');
+  if (!inp.value.trim()) return;
+  appendMsg(msgs, 'user', inp.value, false);
+  inp.value = '';
+  document.getElementById('aiNotifDot').style.display = 'none';
+  setTimeout(() => {
+    appendMsg(msgs, 'ai', POPUP_REPLIES[popupCount++ % POPUP_REPLIES.length], true);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 650);
+}
+
+function appendMsg(container, who, text, isAi) {
+  const d = document.createElement('div');
+  d.style.alignSelf = isAi ? 'flex-start' : 'flex-end';
+  d.innerHTML = `
+    <div class="msg-sender ${isAi?'':'right'}">${isAi?'Agente IA':'Tú'}</div>
+    <div class="msg-bubble ${isAi?'msg-ai':'msg-user'}">${text}</div>
+  `;
+  container.appendChild(d);
+  container.scrollTop = container.scrollHeight;
+}
+
+// ═══════════════════════════════
+// AI POPUP
+// ═══════════════════════════════
+function toggleAiPopup() {
+  const p = document.getElementById('aiPopup');
+  p.classList.toggle('open');
+  if (p.classList.contains('open')) {
+    document.getElementById('aiNotifDot').style.display = 'none';
+  }
+}
+
+// ═══════════════════════════════
+// TOAST
+// ═══════════════════════════════
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = 'toast' + (type==='warning'?' warning':type==='error'?' error':'');
+  t.innerHTML = `<span>${type==='success'?'✓':type==='warning'?'⚠':'✕'}</span> ${msg}`;
+  c.appendChild(t);
+  setTimeout(() => {
+    t.style.opacity = '0';
+    t.style.transform = 'translateX(20px)';
+    t.style.transition = 'all 0.3s';
+    setTimeout(() => t.remove(), 300);
+  }, 3200);
+}
+
+// ═══════════════════════════════
+// AUTO TOASTS (simula eventos en vivo)
+// ═══════════════════════════════
+const liveEvents = [
+  { msg: 'Ana Pérez respondió el diagnóstico semanal ✓', type: 'success', delay: 4000 },
+  { msg: '⚠ Luisa C. lleva 2 días sin actividad', type: 'warning', delay: 9000 },
+  { msg: 'Andrés F. completó el reto de ahorro 🎯', type: 'success', delay: 15000 },
+  { msg: '⚠ Jorge López no abrió el mensaje del lunes', type: 'warning', delay: 22000 },
+  { msg: 'Mariana V. avanzó al Módulo 3 ✓', type: 'success', delay: 30000 },
+];
+liveEvents.forEach(e => setTimeout(() => showToast(e.msg, e.type), e.delay));
+
+// ═══════════════════════════════
+// INIT
+// ═══════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  animateCounters();
+  renderActivityChart();
+  renderStudents('all');
+  setTimeout(() => showToast('Bienvenida Rossy 👋 Tienes 3 alertas pendientes', 'warning'), 800);
+});
+</script>
+</body>
+</html>
